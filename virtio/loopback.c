@@ -9,36 +9,37 @@
 #include <string.h>
 #include <errno.h>
 
-// Define the ioctl and struct as per the header
+// Define the ioctl and struct as per include/uapi/linux/virtio_msg_userdev.h
 
-struct vmsg_lb_dev_info {
-	uint32_t dev_id;
+/* Device to add to, or remove from, the bus */
+struct virtio_msg_userdev_info {
+	uint32_t dev_num;
 };
 
-#define IOCTL_VMSG_LB_ADD \
-	_IOC(_IOC_NONE, 'P', 0, sizeof(struct vmsg_lb_dev_info))
+#define VIRTIO_MSG_USERDEV_ADD		_IOW('P', 0, struct virtio_msg_userdev_info)
+#define VIRTIO_MSG_USERDEV_REMOVE	_IOW('P', 1, struct virtio_msg_userdev_info)
 
 int main(int argc, char *argv[])
 {
-	uint32_t dev_id = 0;
+	uint32_t dev_num = 0;
 
-	int fd = open("/dev/virtio-msg-lb", O_RDWR);
+	int fd = open("/dev/virtio-msg-userdev", O_RDWR);
 	if (fd < 0) {
-		perror("Failed to open /dev/virtio-msg-lb");
+		perror("Failed to open /dev/virtio-msg-userdev");
 		return EXIT_FAILURE;
 	}
 
-	struct vmsg_lb_dev_info info = {
-		.dev_id = dev_id,
+	struct virtio_msg_userdev_info info = {
+		.dev_num = dev_num,
 	};
 
-	if (ioctl(fd, IOCTL_VMSG_LB_ADD, &info) < 0) {
-		perror("IOCTL_VMSG_LB_ADD failed");
+	if (ioctl(fd, VIRTIO_MSG_USERDEV_ADD, &info) < 0) {
+		perror("VIRTIO_MSG_USERDEV_ADD failed");
 		close(fd);
 		return EXIT_FAILURE;
 	}
 
-	printf("Device with ID %u added successfully.\n", dev_id);
+	printf("Device %u added successfully.\n", dev_num);
 
 	close(fd);
 	return EXIT_SUCCESS;
